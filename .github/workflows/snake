@@ -1,1 +1,45 @@
+# для активации изменить название на snake.yml
+name: Generate Snake Animation
+on:
+  schedule: [cron: "0 0 * * *"]
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Generate snake.svg
+        uses: Platane/snk@v3.2.0
+        with:
+          github_user_name: "Gabryelf"
+          # ВАЖНО: Правильные параметры для v3.2.0:
+          outputs: |
+            github-contribution-grid-snake.svg
+            github-contribution-grid-snake-dark.svg?palette=github-dark
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Debug - Check generated files
+        run: |
+          echo "Файлы после генерации:"
+          ls -la
+          echo "SVG файлы:"
+          find . -name "*.svg" -type f | head -20
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+          publish_branch: output
+          keep_files: false
